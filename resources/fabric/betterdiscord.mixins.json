@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "betterdiscord.mixin",
+  "compatibilityLevel": "JAVA_8",
+  "client": ["FramebufferMixin", "MouseMixin"]
+}

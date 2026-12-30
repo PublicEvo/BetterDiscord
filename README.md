@@ -1,0 +1,34 @@
+# BetterDiscord для Minecraft
+
+![](promo.gif)
+
+Мод показывает в чате Minecraft то, что пишут в Discord-канале сервера PublicEvo, так, как это выглядит в самом Discord. Без мода игрок видит `[Изображение]` или `[Стикер]`, с модом видит саму картинку.
+
+- **Картинки, гифки, стикеры** прямо в чате. Нажатие открывает картинку на весь экран: колесо мыши приближает, зажатая кнопка двигает.
+- **Видео**: кадр с кнопкой, само видео открывается в браузере.
+- **Эмодзи** обычные и серверные, в том числе анимированные.
+- **Ответы**: над сообщением видно, кому и на что отвечают.
+- **Оформление Discord**: жирный, курсив, код, спойлеры (открываются нажатием), цветные роли, упоминания игроков и каналов, ссылки.
+
+## Установка
+
+| Minecraft | Загрузчик | Файл |
+|---|---|---|
+| 1.6.4 – 1.12.2 | Forge | `BetterDiscord-…-forge-1.6.4-1.12.2.jar` |
+| 1.14.4 – 1.21.11 | Fabric Loader (Fabric API не нужен) | `BetterDiscord-…-fabric-1.14.4-1.21.11.jar` |
+
+Скачай файл из [Releases](../../releases) и положи в папку `mods`. Настраивать ничего не нужно. На других серверах мод ничего не делает.
+
+## Безопасность
+
+Мод не подключается к Discord и не просит вход в аккаунт. Все картинки приходят от игрового сервера, твой IP-адрес Discord не видит. Ссылка открывается в браузере только после подтверждения.
+
+## Сборка
+
+Нужны JDK 21 и Python 3. `build.py` описывает, какие библиотеки он ждёт.
+
+---
+
+**English.** Shows the Discord side of the PublicEvo server's chat inside Minecraft with its images, GIFs, stickers, emoji, replies and formatting. Pick the Forge jar for 1.6.4 – 1.12.2 or the Fabric jar for 1.14.4 – 1.21.11 (no Fabric API needed) and put it into `mods`. The mod never talks to Discord itself: everything comes through the game server.
+
+Мод не связан с Discord Inc. и с одноимённым клиентским модом BetterDiscord. Not affiliated with Discord Inc. or with the BetterDiscord client mod.

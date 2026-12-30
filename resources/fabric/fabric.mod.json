@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "betterdiscord",
+  "version": "1.0",
+  "name": "BetterDiscord",
+  "description": "Shows Discord pictures, stickers, emoji, replies and formatting in the chat of PublicEvo. / Показывает в чате PublicEvo картинки, стикеры, смайлики, ответы и форматирование из Discord.",
+  "authors": ["PublicEvo"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {"client": ["betterdiscord.fabric.Start"]},
+  "mixins": ["betterdiscord.mixins.json"],
+  "depends": {"fabricloader": ">=0.14.0", "minecraft": ">=1.14.4 <=1.21.11"}
+}
