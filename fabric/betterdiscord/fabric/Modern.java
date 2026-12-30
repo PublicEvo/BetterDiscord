@@ -127,8 +127,9 @@ public final class Modern implements Game {
     }
 
     private Object text(String text) throws Exception {
-        try { return type("class_2585").getConstructor(String.class).newInstance(text); }
-        catch (ClassNotFoundException e) { return class_2561.class.getMethod("method_43470", String.class).invoke(null, text); }
+        // From 1.19 on; class_2585 is still there in the first of those versions, but only as what a text holds.
+        try { return class_2561.class.getMethod("method_43470", String.class).invoke(null, text); }
+        catch (NoSuchMethodException e) { return type("class_2585").getConstructor(String.class).newInstance(text); }
     }
 
     /** Which entry of the chat is which line; from 1.19 on its lines carry no number any more. */

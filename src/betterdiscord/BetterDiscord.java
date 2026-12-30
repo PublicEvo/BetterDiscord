@@ -88,6 +88,8 @@ public final class BetterDiscord {
             if (!any) return;
             game.begin();
             try { chat(chat, click); } finally { game.end(); }
+            // Only now: the game sets the graphics card up anew for another screen.
+            if (shown != null || asked != null) game.view(true);
         } catch (Throwable e) { error(e); }
     }
 
@@ -124,8 +126,8 @@ public final class BetterDiscord {
         if (hit.kind == Layout.Mark.LINK && hit.url != null) hint(hit.url.length() > 60 ? hit.url.substring(0, 60) + "…" : hit.url, mx, my);
         if (!click) return;
         if (hit.kind == Layout.Mark.SPOILER) hit.open[0] = true;
-        else if (hit.kind == Layout.Mark.LINK && hit.url != null) { asked = hit.url; game.view(true); }
-        else if (hit.kind == Layout.Mark.PICTURE && hit.file != null && hit.file.kind != Message.STICKER) { shown = hit; zoom = 1; panX = panY = 0; game.view(true); }
+        else if (hit.kind == Layout.Mark.LINK && hit.url != null) asked = hit.url;
+        else if (hit.kind == Layout.Mark.PICTURE && hit.file != null && hit.file.kind != Message.STICKER) { shown = hit; zoom = 1; panX = panY = 0; }
     }
 
     private static int argb(double alpha, int rgb) { return (int) (Math.max(0, Math.min(1, alpha)) * 255) << 24 | rgb; }

@@ -22,7 +22,9 @@ import org.w3c.dom.Node;
 /** The pictures from the server: asked for when they are first seen, read on a thread of their own, forgotten when many newer ones came. */
 final class Pictures {
     /** Pictures of pixels all together; four bytes each. */
-    private static final long MOST_PIXELS = 24L << 20;
+    private static final long MOST_PIXELS = 32L << 20;
+    /** What was on the screen this lately stays, up to twice as many: the chat comes back once a picture is no longer looked at. */
+    private static final long RECENT = 60000000000L;
     private static final int MOST_FRAMES = 120;
 
     static final class Picture {
@@ -30,8 +32,9 @@ final class Pictures {
         int[] textures;
         int[] millis;
         int length;
-        long pixels;
+        long pixels, used = System.nanoTime();
         int texture() {
+            used = System.nanoTime();
             if (textures.length == 1) return textures[0];
             long t = System.nanoTime() / 1000000 % length;
             int i = 0;
@@ -109,7 +112,7 @@ final class Pictures {
     private static void read(Raw r, Read out) throws Exception {
         int w = r.large ? 1600 : 480, h = r.large ? 900 : 270;
         byte[] b = r.bytes;
-        if (b.length > 3 && b[0] == 'G' && b[1] == 'I' && b[2] == 'F') { gif(b, w, h, out); return; }
+        if (b.length > 3 && b[0] == 'G' && b[1] == 'I' && b[2] == 'F') { gif(b, w, h, r.large ? 6 << 20 : 3 << 20, out); return; }
         // A size the picture only claims to have would fill the memory.
         ImageInputStream in = ImageIO.createImageInputStream(new ByteArrayInputStream(b));
         Iterator<ImageReader> readers = ImageIO.getImageReaders(in);
@@ -133,7 +136,7 @@ final class Pictures {
         out.frames.add(to.getRGB(0, 0, out.width, out.height, null, 0, out.width));
     }
 
-    private static void gif(byte[] b, int w, int h, Read out) throws Exception {
+    private static void gif(byte[] b, int w, int h, int pixels, Read out) throws Exception {
         ImageReader reader = ImageIO.getImageReadersByFormatName("gif").next();
         reader.setInput(ImageIO.createImageInputStream(new ByteArrayInputStream(b)));
         int width = (b[6] & 255) | (b[7] & 255) << 8, height = (b[8] & 255) | (b[9] & 255) << 8;
@@ -141,7 +144,7 @@ final class Pictures {
         BufferedImage canvas = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
         int frames = Math.min(MOST_FRAMES, reader.getNumImages(true));
         // A long one is shown smaller rather than shorter.
-        double most = (6 << 20) / (double) frames, area = Math.min(1, Math.min((double) w / width, (double) h / height));
+        double most = pixels / (double) frames, area = Math.min(1, Math.min((double) w / width, (double) h / height));
         area = area * area * width * height;
         if (area > most) { double less = Math.sqrt(most / area); w = Math.max(16, (int) (w * less)); h = Math.max(16, (int) (h * less)); }
         for (int i = 0; i < frames; i++) {
@@ -186,7 +189,7 @@ final class Pictures {
             pictures.put(r.key, p);
             for (Iterator<Map.Entry<String, Picture>> all = pictures.entrySet().iterator(); pixels > MOST_PIXELS && pictures.size() > 1;) {
                 Map.Entry<String, Picture> old = all.next();
-                if (old.getValue() == p) break;
+                if (old.getValue() == p || pixels < 2 * MOST_PIXELS && System.nanoTime() - old.getValue().used < RECENT) break;
                 for (int t : old.getValue().textures) game.free(t);
                 pixels -= old.getValue().pixels;
                 asked.remove(old.getKey());

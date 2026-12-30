@@ -68,6 +68,7 @@ final class Draw {
         GL33.glUseProgram(program);
         GL33.glBindVertexArray(vao);
         GL33.glBindBuffer(GL33.GL_ARRAY_BUFFER, buffer);
+        GL33.glEnableVertexAttribArray(0);
         GL33.glUniform4f(where, (float) (2 / width), (float) (2 / height), 0, 0);
     }
 
