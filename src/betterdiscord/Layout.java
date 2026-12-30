@@ -21,7 +21,7 @@ final class Layout {
     }
     static final class Line { String text; final List<Mark> marks = new ArrayList<Mark>(); }
 
-    static final int ROW = 9, GAP = 3, PICTURE_ROWS = 8, BIG_EMOJI = 24;
+    static final int ROW = 9, GAP = 3, PICTURE_ROWS = 8;
     // The characters the server puts around parts of a text.
     private static final char EMOJI = '\uE000', LINK = '\uE100', SPOILER = '\uE1FD', MENTION = '\uE1FE', END = '\uE1FF';
 
@@ -40,21 +40,9 @@ final class Layout {
         Layout l = new Layout(game, max);
         if (m.replyAuthor != null) l.reply(m);
         String head = "§9[Discord] §7" + clean(m.author) + ": §f";
-        boolean big = !m.body.isEmpty() && onlyEmoji(m.body);
-        l.text(m, head + (big ? "" : m.body), 0);
-        if (big) l.bigEmoji(m);
+        l.text(m, head + m.body, 0);
         l.files(m);
         return l.lines;
-    }
-
-    private static boolean onlyEmoji(String body) {
-        int n = 0;
-        for (int i = 0; i < body.length(); i++) {
-            char c = body.charAt(i);
-            if (c == '§') { i++; continue; }
-            if (c >= EMOJI && c < LINK) n++; else if (c != ' ' && c != '\n') return false;
-        }
-        return n > 0 && n <= 10;
     }
 
     private static String clean(String s) { return s.replace('\n', ' '); }
@@ -162,20 +150,6 @@ final class Layout {
         k.kind = kind; k.x = x; k.width = width; k.height = ROW;
         line.marks.add(k);
         return k;
-    }
-
-    private void bigEmoji(Message m) {
-        int first = rows((BIG_EMOJI + ROW) / ROW);
-        double x = 2;
-        for (int i = 0; i < m.body.length(); i++) {
-            char c = m.body.charAt(i);
-            if (c == '§') { i++; continue; }
-            int n = c - EMOJI;
-            if (c < EMOJI || n >= m.emoji.length || x + BIG_EMOJI > max) continue;
-            Mark k = picture(first, x, BIG_EMOJI, BIG_EMOJI);
-            for (Mark each : shared(first, k)) { each.media = m.emoji[n]; each.name = m.emojiNames[n]; }
-            x += BIG_EMOJI + GAP;
-        }
     }
 
     private int rows(int n) {

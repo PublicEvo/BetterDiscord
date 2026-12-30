@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "betterdiscord",
-  "version": "1.0",
+  "version": "1.1",
   "name": "BetterDiscord",
   "description": "Shows Discord pictures, stickers, emoji, replies and formatting in the chat of PublicEvo. / Показывает в чате PublicEvo картинки, стикеры, смайлики, ответы и форматирование из Discord.",
   "authors": ["PublicEvo"],

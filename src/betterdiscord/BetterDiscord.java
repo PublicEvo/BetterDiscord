@@ -13,7 +13,7 @@ import java.util.concurrent.ConcurrentLinkedQueue;
  * the connection to the game server, so Discord itself is never asked. This class and its neighbours know no version of the game.
  */
 public final class BetterDiscord {
-    public static final String ID = "betterdiscord", VERSION = "1.0", CHANNEL = "pdiscord:main";
+    public static final String ID = "betterdiscord", VERSION = "1.1", CHANNEL = "pdiscord:main";
     /** Filled by the network threads. */
     public static final Queue<byte[]> received = new ConcurrentLinkedQueue<byte[]>();
 

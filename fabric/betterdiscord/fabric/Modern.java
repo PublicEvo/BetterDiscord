@@ -1,5 +1,7 @@
 package betterdiscord.fabric;
 
+import static betterdiscord.fabric.Reach.*;
+
 import betterdiscord.BetterDiscord;
 import betterdiscord.Font;
 import betterdiscord.Game;
@@ -8,8 +10,6 @@ import io.netty.channel.Channel;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.lang.reflect.Constructor;
-import java.lang.reflect.Field;
-import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
@@ -23,8 +23,6 @@ import org.lwjgl.opengl.GL33;
 
 /** Minecraft 1.14.4 to 1.21.11 through Fabric's names, which keep their numbers over the versions; what came or went is asked for. */
 public final class Modern implements Game {
-    private static final Map<String, Object> members = new HashMap<>();
-    private static final Object NONE = new Object();
     private static final Modern game = new Modern();
     private static final BetterDiscord mod = new BetterDiscord(game);
     /** Turned by the player since it was last asked for. */
@@ -51,32 +49,6 @@ public final class Modern implements Game {
     }
     static void closeView() { try { game.view(false); } catch (Exception e) { if (errors++ < 5) e.printStackTrace(); } }
 
-    private static Object find(Class<?> owner, boolean method, int arguments, String name) {
-        String key = owner.getName() + method + arguments + name;
-        Object found = members.get(key);
-        if (found == null) {
-            found = NONE;
-            search:
-            for (Class<?> c = owner; c != null; c = c.getSuperclass()) {
-                if (method) { for (Method m : c.getDeclaredMethods()) if (m.getParameterCount() == arguments && m.getName().equals(name) && !m.isBridge()) { m.setAccessible(true); found = m; break search; } }
-                else for (Field f : c.getDeclaredFields()) if (f.getName().equals(name)) { f.setAccessible(true); found = f; break search; }
-            }
-            members.put(key, found);
-        }
-        return found == NONE ? null : found;
-    }
-    private static boolean has(Object on, String method, int arguments) { return find(on.getClass(), true, arguments, method) != null; }
-    private static Object get(Object from, String name) throws Exception {
-        Field f = (Field) find(from.getClass(), false, 0, name);
-        if (f == null) throw new NoSuchFieldException(from.getClass().getName() + "." + name);
-        return f.get(from);
-    }
-    private static Object call(Object on, String name, Object... arguments) throws Exception {
-        Method m = (Method) find(on.getClass(), true, arguments.length, name);
-        if (m == null) throw new NoSuchMethodException(on.getClass().getName() + "." + name);
-        try { return m.invoke(on, arguments); }
-        catch (InvocationTargetException e) { if (e.getCause() instanceof Exception) throw (Exception) e.getCause(); throw e; }
-    }
     private static int integer(Object n) { return ((Number) n).intValue(); }
     private static Class<?> type(String name) throws ClassNotFoundException { return Class.forName("net.minecraft." + name); }
 
@@ -115,16 +87,7 @@ public final class Modern implements Game {
         return integer(m.invoke(font, text));
     }
 
-    @Override public String color(int rgb) {
-        String best = "§f";
-        double least = Double.MAX_VALUE;
-        for (int i = 2; i < 16; i++) {
-            int high = i > 7 ? 85 : 0, r = i == 6 ? 255 : high + (i >> 2 & 1) * 170, g = high + (i >> 1 & 1) * 170, b = high + (i & 1) * 170;
-            double dr = r - (rgb >> 16 & 255), dg = g - (rgb >> 8 & 255), db = b - (rgb & 255), d = dr * dr * .3 + dg * dg * .59 + db * db * .11;
-            if (d < least) { least = d; best = "§" + Integer.toHexString(i); }
-        }
-        return best;
-    }
+    @Override public String color(int rgb) { return Colors.near(rgb); }
 
     private Object text(String text) throws Exception {
         // From 1.19 on; class_2585 is still there in the first of those versions, but only as what a text holds.

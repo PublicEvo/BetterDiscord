@@ -58,6 +58,7 @@ final class Wire extends ChannelInboundHandlerAdapter {
     static int packet(String version) {
         String[] v = version.split("[.\\-+ ]");
         int major = number(v, 1), minor = number(v, 2);
+        if (number(v, 0) == 26) return major <= 3 ? 0x16 : -1;
         if (number(v, 0) != 1) return -1;
         switch (major) {
             case 14: case 15: case 16: return 0x0B;
